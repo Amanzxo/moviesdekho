@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movies Dekho — Watch Free Movies & Series</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06080d;
+  --bg2:#090c13;
+  --card:#0e1420;
+  --card2:#121928;
+  --glass:rgba(255,255,255,0.04);
+  --glass2:rgba(255,255,255,0.08);
+  --border:rgba(255,255,255,0.06);
+  --border2:rgba(255,255,255,0.12);
+  --accent:#e8192c;
+  --accent2:#ff5e1a;
+  --gold:#fbbf24;
+  --green:#22d48b;
+  --blue:#3b82f6;
+  --text:#f0f2f8;
+  --text2:#b0b8cc;
+  --muted:#5a6478;
+  --r:12px;
+  --r2:16px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+
+/* ── GRAIN TEXTURE ── */
+body::before{content:'';position:fixed;inset:0;opacity:.025;pointer-events:none;z-index:9998;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ══ HEADER ══ */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  height:64px;display:flex;align-items:center;gap:16px;
+  padding:0 clamp(16px,3vw,48px);
+  transition:background .4s,backdrop-filter .4s,border-color .4s;
+}
+header.scrolled{
+  background:rgba(6,8,13,.92);
+  backdrop-filter:blur(32px);
+  border-bottom:1px solid var(--border);
+}
+.logo{
+  font-family:'Playfair Display',serif;font-size:22px;font-weight:900;
+  letter-spacing:-0.5px;cursor:pointer;flex-shrink:0;user-select:none;
+  background:linear-gradient(135deg,#fff 0%,rgba(255,255,255,.6) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.logo span{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hsearch{flex:1;max-width:420px;position:relative;z-index:600}
+.hsearch input{
+  width:100%;background:var(--glass2);border:1px solid var(--border2);
+  border-radius:40px;padding:9px 40px 9px 18px;
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;
+  transition:all .25s;backdrop-filter:blur(12px);
+}
+.hsearch input::placeholder{color:var(--muted)}
+.hsearch input:focus{background:var(--card2);border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,25,44,.12)}
+.hsearch .sbtn{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);width:32px;height:32px;display:flex;align-items:center;justify-content:center;transition:color .2s;border-radius:50%}
+.hsearch .sbtn:hover{color:var(--accent)}
+.hnav{display:flex;gap:2px;margin-left:auto}
+.hnav a{color:var(--text2);text-decoration:none;font-size:13px;font-weight:500;padding:6px 14px;border-radius:20px;transition:all .2s;cursor:pointer;letter-spacing:.2px}
+.hnav a:hover{color:var(--text);background:var(--glass2)}
+.hnav a.on{color:var(--text);background:var(--glass2)}
+
+/* ══ AUTOCOMPLETE ══ */
+.ac-drop{
+  position:absolute;top:calc(100% + 10px);left:0;right:0;
+  background:rgba(10,14,22,.97);border:1px solid var(--border2);
+  border-radius:var(--r2);overflow:hidden;
+  box-shadow:0 24px 64px rgba(0,0,0,.9);
+  z-index:9999;max-height:480px;overflow-y:auto;
+  opacity:0;transform:translateY(-8px) scale(.98);
+  transition:opacity .18s,transform .18s;pointer-events:none;display:none;
+}
+.ac-drop.open{opacity:1;transform:none;pointer-events:all;display:block}
+.ac-item{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;transition:background .12s;border-bottom:1px solid rgba(255,255,255,.03)}
+.ac-item:last-child{border-bottom:none}
+.ac-item:hover,.ac-item.hi{background:rgba(232,25,44,.08)}
+.ac-poster{width:36px;height:54px;border-radius:6px;object-fit:cover;background:var(--card2);flex-shrink:0}
+.ac-poster-ph{width:36px;height:54px;border-radius:6px;background:var(--card2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px}
+.ac-info{flex:1;min-width:0}
+.ac-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.ac-title b{color:var(--accent)}
+.ac-meta{font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.ac-badge{padding:1px 6px;border-radius:3px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.ac-badge.movie{background:rgba(232,25,44,.2);color:#ff6b6b}
+.ac-badge.tv{background:rgba(34,212,139,.15);color:var(--green)}
+.ac-rat{color:var(--gold);font-weight:600}
+.ac-spin{padding:18px;text-align:center;color:var(--muted);font-size:13px;display:flex;align-items:center;justify-content:center;gap:10px}
+.ac-empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
+.ac-hint{padding:8px 14px;font-size:10px;color:var(--muted);border-top:1px solid var(--border);text-align:center;opacity:.6;letter-spacing:.5px}
+
+/* ══ HERO BANNER ══ */
+.hero{position:relative;height:86vh;min-height:520px;max-height:760px;overflow:hidden;display:flex;align-items:flex-end}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center 20%;transition:opacity .8s ease;will-change:opacity}
+.hero-bg.fade{opacity:0}
+.hero-grad{position:absolute;inset:0;background:linear-gradient(to right,rgba(6,8,13,.95) 0%,rgba(6,8,13,.6) 50%,rgba(6,8,13,.1) 100%),linear-gradient(to top,var(--bg) 0%,transparent 50%)}
+.hero-content{position:relative;z-index:2;padding:0 clamp(16px,4vw,64px) 40px;max-width:620px}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(232,25,44,.15);border:1px solid rgba(232,25,44,.3);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:600;color:var(--accent);letter-spacing:1px;text-transform:uppercase;margin-bottom:18px;backdrop-filter:blur(8px)}
+.hero-badge::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(36px,6vw,76px);font-weight:900;line-height:.96;letter-spacing:-1px;margin-bottom:14px;text-shadow:0 4px 32px rgba(0,0,0,.5)}
+.hero-meta{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.hero-rat{background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.3);color:var(--gold);font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px}
+.hero-yr{color:var(--text2);font-size:13px}
+.hero-gen{background:var(--glass2);border:1px solid var(--border2);color:var(--text2);font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500}
+.hero-desc{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:24px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:480px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn-play{display:flex;align-items:center;gap:8px;background:var(--accent);border:none;border-radius:10px;padding:13px 28px;color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 8px 24px rgba(232,25,44,.35)}
+.btn-play:hover{background:#cc0f20;transform:translateY(-1px);box-shadow:0 12px 32px rgba(232,25,44,.45)}
+.btn-play:active{transform:scale(.97)}
+.btn-info{display:flex;align-items:center;gap:7px;background:var(--glass2);backdrop-filter:blur(12px);border:1px solid var(--border2);border-radius:10px;padding:13px 22px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s}
+.btn-info:hover{background:rgba(255,255,255,.14);border-color:var(--border2)}
+/* hero dots */
+.hero-dots{position:absolute;bottom:28px;right:clamp(16px,4vw,64px);display:flex;gap:7px;z-index:3}
+.hdot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer;transition:all .35s}
+.hdot.on{background:#fff;width:24px;border-radius:3px}
+/* hero search bar at bottom */
+.hero-search-strip{position:relative;z-index:10;background:linear-gradient(transparent,var(--bg) 70%);padding:0 clamp(16px,4vw,64px) 0;margin-top:-80px}
+.hero-search-outer{position:relative;max-width:560px}
+.hero-search-row{display:flex}
+.hero-sinput{flex:1;background:rgba(14,20,32,.9);backdrop-filter:blur(20px);border:1.5px solid var(--border2);border-right:none;border-radius:12px 0 0 12px;padding:15px 22px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+.hero-sinput::placeholder{color:var(--muted)}
+.hero-sinput:focus{border-color:var(--accent)}
+.hero-sbtn{background:var(--accent);border:none;border-radius:0 12px 12px 0;padding:15px 26px;color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;flex-shrink:0}
+.hero-sbtn:hover{background:#cc0f20}
+
+/* ══ GENRE BAR ══ */
+.gbar{padding:28px clamp(16px,3vw,48px) 8px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gbar::-webkit-scrollbar{display:none}
+.gpill{flex-shrink:0;background:var(--glass);border:1px solid var(--border);border-radius:20px;padding:7px 18px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--text2);user-select:none;letter-spacing:.3px;white-space:nowrap}
+.gpill:hover{color:var(--text);border-color:var(--border2);background:var(--glass2);transform:translateY(-1px)}
+.gpill.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 16px rgba(232,25,44,.3)}
+
+/* ══ FILTER BAR ══ */
+.fbar{padding:12px clamp(16px,3vw,48px) 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fselect{background:var(--glass);border:1px solid var(--border);border-radius:8px;padding:7px 28px 7px 12px;font-size:12px;color:var(--text2);font-family:'DM Sans',sans-serif;cursor:pointer;outline:none;transition:all .2s;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%235a6478' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+.fselect:focus,.fselect:hover{border-color:var(--border2);color:var(--text)}
+.fselect option{background:#0e1420}
+.freset{background:none;border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:12px;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.freset:hover{border-color:var(--accent);color:var(--accent)}
+.fcount{font-size:12px;color:var(--muted);margin-left:4px}
+.fcount strong{color:var(--accent)}
+
+/* ══ CONTINUE WATCHING ══ */
+.cw-wrap{padding:0 clamp(16px,3vw,48px) 24px}
+.cw-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.cw-row::-webkit-scrollbar{display:none}
+.cw-card{flex-shrink:0;width:140px;cursor:pointer;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--border);transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s;position:relative}
+.cw-card:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 12px 28px rgba(0,0,0,.6),0 0 0 1px rgba(232,25,44,.25)}
+.cw-thumb{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--card2)}
+.cw-thumb-ph{width:100%;aspect-ratio:2/3;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:28px}
+.cw-prog{position:absolute;bottom:46px;left:0;right:0;height:2.5px;background:rgba(255,255,255,.08)}
+.cw-prog-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px}
+.cw-info{padding:7px 8px 8px}
+.cw-title{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1px}
+.cw-sub{font-size:10px;color:var(--muted)}
+.cw-del{position:absolute;top:5px;right:5px;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);border:none;border-radius:50%;width:20px;height:20px;color:#fff;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s}
+.cw-card:hover .cw-del{opacity:1}
+.cw-ov{position:absolute;inset:0 0 46px 0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s}
+.cw-card:hover .cw-ov{opacity:1}
+.cw-ov-btn{width:38px;height:38px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;transform:scale(.8);transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.cw-card:hover .cw-ov-btn{transform:scale(1)}
+.cw-ov-btn svg{width:16px;height:16px;fill:#fff;margin-left:2px}
+
+/* ══ SECTIONS ══ */
+.page{padding:0 clamp(16px,3vw,48px) 60px}
+.sec{margin-bottom:40px}
+.sech{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sect{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;letter-spacing:-.3px;display:flex;align-items:center;gap:10px}
+.sect-line{width:3px;height:20px;background:linear-gradient(var(--accent),var(--accent2));border-radius:2px}
+.seeall{font-size:11px;color:var(--muted);cursor:pointer;transition:color .2s;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.seeall:hover{color:var(--accent)}
+
+/* ══ MOVIE GRID ══ */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+
+/* ══ CARD ══ */
+.mcard{cursor:pointer;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--border);transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s;position:relative;opacity:0;animation:fadeUp .4s forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.mcard:hover{transform:translateY(-6px) scale(1.03);box-shadow:0 20px 40px rgba(0,0,0,.7),0 0 0 1px rgba(232,25,44,.2)}
+.mcard:active{transform:scale(.97)}
+.mcard-thumb{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--card2);transition:filter .3s}
+.mcard:hover .mcard-thumb{filter:brightness(.75)}
+.mcard-ph{width:100%;aspect-ratio:2/3;background:linear-gradient(135deg,#0a1018,#141e2e);display:flex;align-items:center;justify-content:center;font-size:32px}
+.mbadge{position:absolute;top:8px;left:8px;font-size:9px;font-weight:800;padding:3px 7px;border-radius:4px;letter-spacing:.6px;text-transform:uppercase;z-index:2}
+.mbadge.hd{background:rgba(251,191,36,.9);color:#000}
+.mbadge.new{background:rgba(34,212,139,.9);color:#000}
+.mbadge.hot{background:rgba(232,25,44,.9);color:#fff}
+.mcard-ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:0;transition:opacity .2s;background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.7))}
+.mcard:hover .mcard-ov{opacity:1}
+.mcard-play{width:52px;height:52px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;transform:scale(.7);transition:transform .2s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 32px rgba(232,25,44,.5)}
+.mcard:hover .mcard-play{transform:scale(1)}
+.mcard-play svg{width:20px;height:20px;fill:#fff;margin-left:3px}
+.mcard-ov-title{font-size:12px;font-weight:600;color:#fff;text-align:center;padding:0 8px;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.minfo{padding:10px 10px 12px}
+.mtitle{font-size:12px;font-weight:600;line-height:1.3;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mmeta{font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.mrat{color:var(--gold);font-weight:700}
+
+/* ══ MODAL ══ */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(16px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .28s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:linear-gradient(145deg,#0c1220,#080d18);border:1px solid var(--border2);border-radius:20px;width:100%;max-width:1000px;max-height:92vh;overflow-y:auto;transform:translateY(24px) scale(.97);transition:transform .32s cubic-bezier(.34,1.56,.64,1);position:relative}
+.overlay.open .modal{transform:none}
+.modal::-webkit-scrollbar{width:3px}
+.modal::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08)}
+.mclose{position:absolute;top:16px;right:16px;z-index:10;background:var(--glass2);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:50%;width:36px;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:16px;transition:all .2s}
+.mclose:hover{background:var(--accent);color:#fff;border-color:var(--accent);transform:scale(1.1)}
+/* modal header */
+.mhdr{display:flex;gap:22px;padding:28px 28px 0;align-items:flex-start}
+.mposter{width:130px;height:195px;border-radius:10px;object-fit:cover;background:var(--card2);flex-shrink:0;border:1px solid var(--border)}
+.mposter-ph{width:130px;height:195px;border-radius:10px;flex-shrink:0;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:44px;border:1px solid var(--border)}
+.minfo2{flex:1;padding-top:4px}
+.mtitle2{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;letter-spacing:-.5px;line-height:1.1;margin-bottom:12px}
+.mtags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.mtag{background:var(--glass);border:1px solid var(--border);border-radius:6px;padding:3px 10px;font-size:11px;color:var(--text2);font-weight:500}
+.mtag.g{color:var(--accent);border-color:rgba(232,25,44,.25);background:rgba(232,25,44,.06)}
+.mdesc{font-size:13px;color:var(--text2);line-height:1.7;max-width:500px}
+/* player */
+.psec{padding:20px 28px}
+.pbox{background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;position:relative;border:1px solid rgba(255,255,255,.06);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.pbox iframe{width:100%;height:100%;border:none;display:block}
+.pph{position:absolute;inset:0;background:linear-gradient(135deg,#04060c,#0a1020);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.pph-btn{width:80px;height:80px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;box-shadow:0 0 48px rgba(232,25,44,.4)}
+.pph-btn:hover{transform:scale(1.1);box-shadow:0 0 64px rgba(232,25,44,.6)}
+.pph-btn svg{width:34px;height:34px;fill:#fff;margin-left:5px}
+.pph p{color:var(--text2);font-size:13px;font-weight:500}
+/* tv controls */
+.tvctrl{display:none;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.tvctrl.show{display:flex}
+.tvlbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.epbtn{background:var(--glass);border:1px solid var(--border);border-radius:6px;padding:5px 13px;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;transition:all .18s}
+.epbtn:hover{border-color:var(--accent);color:var(--accent)}
+.epbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.epsel{background:var(--glass);border:1px solid var(--border);border-radius:6px;padding:6px 12px;font-size:12px;color:var(--text);font-family:'DM Sans',sans-serif;cursor:pointer;outline:none}
+.epsel option{background:#0e1420}
+/* open in tab */
+.otab{display:flex;align-items:center;gap:8px;margin:0 28px 20px;background:rgba(232,25,44,.06);border:1px solid rgba(232,25,44,.18);border-radius:10px;padding:10px 16px;font-size:13px;color:var(--accent);cursor:pointer;transition:background .2s;font-weight:500;width:calc(100% - 56px)}
+.otab:hover{background:rgba(232,25,44,.12)}
+.otab svg{width:14px;height:14px;stroke:var(--accent);flex-shrink:0;fill:none;stroke-width:2;stroke-linecap:round}
+/* servers */
+.srvsec{padding:14px 28px 24px;border-top:1px solid var(--border)}
+.srvlbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;font-weight:700}
+.srvgrid{display:flex;flex-wrap:wrap;gap:8px}
+.srvbtn{background:var(--glass);border:1.5px solid var(--border);border-radius:8px;padding:8px 16px;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;gap:6px}
+.srvbtn:hover{border-color:var(--accent);color:var(--text);transform:translateY(-2px);box-shadow:0 6px 16px rgba(232,25,44,.15)}
+.srvbtn.on{background:rgba(232,25,44,.12);border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 1px rgba(232,25,44,.2)}
+.sdot{width:5px;height:5px;border-radius:50%;background:var(--green);flex-shrink:0}
+.sdot.y{background:var(--gold)}
+/* modal ad */
+.modad{margin:0 28px 22px;background:var(--glass);border:1px dashed rgba(255,255,255,.06);border-radius:10px;min-height:72px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+
+/* ══ HELPERS ══ */
+.spinner{width:32px;height:32px;border:2.5px solid rgba(232,25,44,.15);border-top-color:var(--accent);border-radius:50%;animation:sp .65s linear infinite;margin:0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ldstate{text-align:center;padding:56px 20px;color:var(--muted)}
+.srchbar{background:var(--glass);border:1px solid rgba(232,25,44,.15);border-radius:12px;padding:12px 18px;margin-bottom:20px;font-size:13px;color:var(--text2);display:flex;align-items:center;justify-content:space-between}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(14px);background:rgba(14,20,32,.95);backdrop-filter:blur(16px);border:1px solid var(--border2);border-radius:10px;padding:11px 22px;font-size:13px;z-index:9999;opacity:0;transition:all .28s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{border-top:1px solid var(--border);padding:32px clamp(16px,3vw,48px);text-align:center;font-size:12px;color:var(--muted);line-height:2.2}
+.ft-logo{font-family:'Playfair Display',serif;font-size:18px;font-weight:900;color:var(--text);margin-bottom:8px}
+.ft-logo span{color:var(--accent)}
+@media(max-width:960px){.hnav a:nth-child(n+3){display:none}}
+@media(max-width:640px){.hnav{display:none}.hero{height:75vh}.mhdr{flex-direction:column}.mposter,.mposter-ph{width:100px;height:150px}.mtitle2{font-size:24px}.psec,.srvsec,.mhdr,.modad,.otab{padding-left:16px;padding-right:16px}.mgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="hdr">
+  <div class="logo" onclick="goHome()">Movies<span>Dekho</span></div>
+  <div class="hsearch">
+    <input type="text" id="hS" placeholder="Search movies & shows…" autocomplete="off"
+      oninput="acType(this,'hDrop')" onkeydown="acKey(event,'hDrop','hS')"
+      onblur="setTimeout(()=>hideDrop('hDrop'),200)">
+    <button class="sbtn" onclick="doSearch(document.getElementById('hS').value)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </button>
+    <div class="ac-drop" id="hDrop"></div>
+  </div>
+  <nav class="hnav">
+    <a onclick="setTab('all',this)" class="on">Home</a>
+    <a onclick="setTab('movie',this)">Movies</a>
+    <a onclick="setTab('tv',this)">Series</a>
+    <a onclick="setTab('anime',this)">Anime</a>
+  </nav>
+</header>
+
+<!-- HERO BANNER -->
+<section class="hero" id="heroSec">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-grad"></div>
+  <div class="hero-content">
+    <div class="hero-badge" id="heroBadge">Trending Now</div>
+    <h1 class="hero-title" id="heroTitle">Loading…</h1>
+    <div class="hero-meta" id="heroMeta"></div>
+    <p class="hero-desc" id="heroDesc"></p>
+    <div class="hero-btns">
+      <button class="btn-play" id="heroPlay">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-14 9V3z"/></svg>
+        Play Now
+      </button>
+      <button class="btn-info" onclick="nextFeatured()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 8v4l3 3"/></svg>
+        Next
+      </button>
+    </div>
+  </div>
+  <div class="hero-dots" id="heroDots"></div>
+</section>
+
+<!-- SEARCH STRIP -->
+<div style="background:var(--bg);padding:24px clamp(16px,4vw,64px) 8px;position:relative;z-index:10">
+  <div class="hero-search-outer">
+    <div class="hero-search-row">
+      <input type="text" id="bS" class="hero-sinput" placeholder="Search any movie, series, anime…" autocomplete="off"
+        oninput="acType(this,'bDrop')" onkeydown="acKey(event,'bDrop','bS')"
+        onblur="setTimeout(()=>hideDrop('bDrop'),200)">
+      <button class="hero-sbtn" onclick="doSearch(document.getElementById('bS').value)">&#9654; Watch</button>
+    </div>
+    <div class="ac-drop" id="bDrop"></div>
+  </div>
+</div>
+
+<!-- GENRE PILLS -->
+<div class="gbar" id="gbar">
+  <div class="gpill on" onclick="genreClick('All',this)">All</div>
+  <div class="gpill" onclick="genreClick('Action',this)">&#9889; Action</div>
+  <div class="gpill" onclick="genreClick('Drama',this)">&#127917; Drama</div>
+  <div class="gpill" onclick="genreClick('Sci-Fi',this)">&#128640; Sci-Fi</div>
+  <div class="gpill" onclick="genreClick('Horror',this)">&#129656; Horror</div>
+  <div class="gpill" onclick="genreClick('Comedy',this)">&#128514; Comedy</div>
+  <div class="gpill" onclick="genreClick('Thriller',this)">&#128298; Thriller</div>
+  <div class="gpill" onclick="genreClick('Animation',this)">&#10024; Animation</div>
+  <div class="gpill" onclick="genreClick('Crime',this)">&#128373; Crime</div>
+  <div class="gpill" onclick="genreClick('Romance',this)">&#128150; Romance</div>
+  <div class="gpill" onclick="genreClick('Fantasy',this)">&#127993; Fantasy</div>
+  <div class="gpill" onclick="genreClick('Adventure',this)">&#128506; Adventure</div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="fbar">
+  <select class="fselect" id="fType" onchange="applyFilters()">
+    <option value="">All Types</option>
+    <option value="movie">&#127916; Movies</option>
+    <option value="tv">&#128250; Series</option>
+    <option value="anime">&#10024; Anime</option>
+  </select>
+  <select class="fselect" id="fYear" onchange="applyFilters()">
+    <option value="">Any Year</option>
+    <option value="2026">2026</option>
+    <option value="2025">2025</option>
+    <option value="2024">2024</option>
+    <option value="2023">2023</option>
+    <option value="2022">2022</option>
+    <option value="2021">2021</option>
+    <option value="2020">2020</option>
+    <option value="2019">2019</option>
+    <option value="2010s">2010–2019</option>
+    <option value="2000s">2000–2009</option>
+    <option value="90s">Before 2000</option>
+  </select>
+  <select class="fselect" id="fRating" onchange="applyFilters()">
+    <option value="">Any Rating</option>
+    <option value="9">&#11088; 9+ Masterpiece</option>
+    <option value="8">&#11088; 8+ Excellent</option>
+    <option value="7">&#11088; 7+ Very Good</option>
+    <option value="6">&#11088; 6+ Good</option>
+  </select>
+  <select class="fselect" id="fSort" onchange="applyFilters()">
+    <option value="popularity.desc">&#128293; Most Popular</option>
+    <option value="vote_average.desc">&#11088; Top Rated</option>
+    <option value="release_date.desc">&#128197; Newest First</option>
+    <option value="revenue.desc">&#128176; Highest Grossing</option>
+  </select>
+  <select class="fselect" id="fLang" onchange="applyFilters()">
+    <option value="">All Languages</option>
+    <option value="en">&#127482;&#127480; English</option>
+    <option value="hi">&#127470;&#127475; Hindi</option>
+    <option value="ja">&#127471;&#127477; Japanese</option>
+    <option value="ko">&#127472;&#127479; Korean</option>
+    <option value="ta">Tamil</option>
+    <option value="te">Telugu</option>
+    <option value="fr">French</option>
+    <option value="es">Spanish</option>
+  </select>
+  <button class="freset" onclick="resetFilters()">&#10006; Reset</button>
+  <span class="fcount" id="fCount"></span>
+</div>
+
+<!-- CONTINUE WATCHING -->
+<div class="cw-wrap" id="cwSection" style="display:none">
+  <div class="sech">
+    <div class="sect"><div class="sect-line"></div>Continue Watching</div>
+    <span class="seeall" onclick="clearCW()">Clear All</span>
+  </div>
+  <div class="cw-row" id="cwRow"></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="page" id="mainCol">
+  <div class="ldstate"><div class="spinner"></div><p style="margin-top:14px">Loading…</p></div>
+</div>
+
+<footer>
+  <div class="ft-logo">Movies<span>Dekho</span></div>
+  Free streaming · 15 servers · Powered by TMDB<br>
+  <span style="opacity:.35;font-size:11px">© 2025 MoviesDekho · All content metadata from TMDB · No media hosted</span>
+</footer>
+
+<!-- PLAYER MODAL -->
+<div class="overlay" id="overlay" onclick="ocl(event)">
+  <div class="modal" id="modal">
+    <button class="mclose" onclick="closeModal()">&#10005;</button>
+    <div class="mhdr">
+      <div id="mPoster"></div>
+      <div class="minfo2">
+        <div class="mtitle2" id="mTitle"></div>
+        <div class="mtags" id="mTags"></div>
+        <div class="mdesc" id="mDesc"></div>
+      </div>
+    </div>
+    <div class="psec">
+      <div class="pbox" id="pbox">
+        <div class="pph">
+          <div class="pph-btn" onclick="loadPlayer()"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg></div>
+          <p id="pphTxt">Click to start playing</p>
+        </div>
+      </div>
+      <div class="tvctrl" id="tvCtrl">
+        <span class="tvlbl">Season</span>
+        <select class="epsel" id="seaSel" onchange="changeSeason()"></select>
+        <span class="tvlbl" style="margin-left:8px">Episode</span>
+        <div id="epBtns" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px"></div>
+      </div>
+    </div>
+    <button class="otab" onclick="openInTab()">
+      <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+      If player is blocked — Open in New Tab (always works)
+    </button>
+    <div class="srvsec">
+      <div class="srvlbl">&#9889; 15 Servers — Switch if one doesn't load</div>
+      <div class="srvgrid" id="srvGrid"></div>
+    </div>
+    
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const TMDB_KEY = '84a305510bfb31dcf7473d3e73b9adfe';
+const TMDB = TMDB_KEY;
+const IMG  = 'https://image.tmdb.org/t/p/w342';
+const IMGB = 'https://image.tmdb.org/t/p/w500';
+const IMGO = 'https://image.tmdb.org/t/p/original';
+const IMGT = 'https://image.tmdb.org/t/p/w92';
+
+const GMAP={Action:28,Drama:18,'Sci-Fi':878,Horror:27,Comedy:35,Thriller:53,Animation:16,Crime:80,Romance:10749,Fantasy:14,Adventure:12};
+const GN={28:'Action',18:'Drama',878:'Sci-Fi',27:'Horror',35:'Comedy',53:'Thriller',16:'Animation',80:'Crime',10749:'Romance',14:'Fantasy',12:'Adventure',10751:'Family',9648:'Mystery',36:'History',10752:'War',10759:'Action',10765:'Sci-Fi',10768:'War'};
+
+const SRVS=[
+  {l:'VidLux ★',    d:'g', u:(id,t,s,e)=>t==='tv'?`https://vidlux.xyz/embed/tv/${id}/${s}/${e}`:`https://vidlux.xyz/embed/movie/${id}`},
+  {l:'CineSrc ★',   d:'g', u:(id,t,s,e)=>t==='tv'?`https://cinesrc.st/embed/tv/${id}?s=${s}&e=${e}`:`https://cinesrc.st/embed/movie/${id}`},
+  {l:'VidBinge ★',  d:'g', u:(id,t,s,e)=>t==='tv'?`https://vidbinge.to/embed/tv/${id}/${s}/${e}`:`https://vidbinge.to/embed/movie/${id}`},
+  {l:'Rive ★',      d:'g', u:(id,t,s,e)=>t==='tv'?`https://watch.rivestream.app/embed?type=tv&id=${id}&season=${s}&episode=${e}`:`https://watch.rivestream.app/embed?type=movie&id=${id}`},
+  {l:'VidLink',     d:'g', u:(id,t,s,e)=>t==='tv'?`https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true`:`https://vidlink.pro/movie/${id}?autoplay=true`},
+  {l:'VidSrc.me',   d:'g', u:(id,t,s,e)=>t==='tv'?`https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}`:`https://vidsrc.me/embed/movie?tmdb=${id}`},
+  {l:'VidSrc CC',   d:'g', u:(id,t,s,e)=>t==='tv'?`https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}`:`https://vidsrc.cc/v2/embed/movie/${id}`},
+  {l:'PrimeSrc',    d:'g', u:(id,t,s,e)=>t==='tv'?`https://primesrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}`:`https://primesrc.me/embed/movie?tmdb=${id}`},
+  {l:'AutoEmbed',   d:'g', u:(id,t,s,e)=>t==='tv'?`https://player.autoembed.cc/embed/tv/${id}/${s}/${e}`:`https://player.autoembed.cc/embed/movie/${id}`},
+  {l:'VikingEmbed', d:'g', u:(id,t,s,e)=>t==='tv'?`https://vembed.click/embed/tv?tmdb=${id}&season=${s}&episode=${e}`:`https://vembed.click/embed/movie?tmdb=${id}`},
+  {l:'2Embed',      d:'g', u:(id,t,s,e)=>t==='tv'?`https://www.2embed.stream/embed/tv/${id}/${s}/${e}`:`https://www.2embed.stream/embed/movie/${id}`},
+  {l:'Embed.su',    d:'g', u:(id,t,s,e)=>t==='tv'?`https://embed.su/embed/tv/${id}/${s}/${e}`:`https://embed.su/embed/movie/${id}`},
+  {l:'SuperEmbed',  d:'y', u:(id,t,s,e)=>t==='tv'?`https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}`:`https://multiembed.mov/?video_id=${id}&tmdb=1`},
+  {l:'SmashyStream',d:'y', u:(id,t,s,e)=>t==='tv'?`https://player.smashy.stream/tv/${id}?s=${s}&e=${e}`:`https://player.smashy.stream/movie/${id}`},
+  {l:'VidSrc Pro',  d:'g', u:(id,t,s,e)=>t==='tv'?`https://vidsrc.pro/embed/tv/${id}/${s}/${e}`:`https://vidsrc.pro/embed/movie/${id}`},
+];
+
+let S={cur:null,srv:0,season:1,episode:1,seasons:[],tab:'all',genre:'All',filter:{}};
+
+// ── HEADER SCROLL ──
+window.addEventListener('scroll',()=>{
+  document.getElementById('hdr').classList.toggle('scrolled',window.scrollY>60);
+});
+
+// ── API ──
+async function api(path,p=''){
+  try{
+    const r=await fetch(`https://api.themoviedb.org/3${path}${path.includes('?')?'&':'?'}api_key=${TMDB}&language=en-US${p}`);
+    return r.json();
+  }catch{return{results:[]};}
+}
+
+// ── FEATURED HERO ──
+let featItems=[],featIdx=0,featTimer=null;
+
+async function loadFeatured(){
+  try{
+    const d=await api('/trending/movie/week');
+    featItems=(d.results||[]).filter(x=>x.backdrop_path).slice(0,8);
+    if(featItems.length){showFeatured(0);startFeatTimer();}
+  }catch(e){}
+}
+
+function showFeatured(idx){
+  if(!featItems.length)return;
+  featIdx=idx;
+  const item=featItems[idx];
+  const bg=document.getElementById('heroBg');
+  if(!bg)return;
+  // crossfade
+  bg.classList.add('fade');
+  setTimeout(()=>{
+    bg.style.backgroundImage=`url(${IMGO}${item.backdrop_path})`;
+    bg.classList.remove('fade');
+  },400);
+  document.getElementById('heroTitle').textContent=item.title||item.name||'';
+  document.getElementById('heroDesc').textContent=item.overview||'';
+  const yr=(item.release_date||'').slice(0,4);
+  const rat=item.vote_average?item.vote_average.toFixed(1):'';
+  const gname=(item.genre_ids||[]).slice(0,2).map(id=>GN[id]||'').filter(Boolean).join(' · ');
+  document.getElementById('heroMeta').innerHTML=[
+    rat&&`<span class="hero-rat">&#9733; ${rat}</span>`,
+    yr&&`<span class="hero-yr">${yr}</span>`,
+    gname&&`<span class="hero-gen">${gname}</span>`
+  ].filter(Boolean).join('');
+  document.getElementById('heroPlay').onclick=()=>openMedia({...item,_type:'movie'});
+  // dots
+  const dots=document.getElementById('heroDots');
+  dots.innerHTML=featItems.map((_,i)=>`<div class="hdot${i===idx?' on':''}" onclick="showFeatured(${i});resetFeatTimer()"></div>`).join('');
+}
+function nextFeatured(){if(!featItems.length)return;showFeatured((featIdx+1)%featItems.length);resetFeatTimer();}
+function startFeatTimer(){clearInterval(featTimer);featTimer=setInterval(()=>showFeatured((featIdx+1)%featItems.length),7000);}
+function resetFeatTimer(){clearInterval(featTimer);startFeatTimer();}
+
+// ── LOAD HOME ──
+async function loadHome(){
+  const col=document.getElementById('mainCol');
+  col.innerHTML='<div class="ldstate"><div class="spinner"></div><p style="margin-top:14px">Loading…</p></div>';
+  let secs=[];
+  const g=S.genre,gid=GMAP[g];
+
+  if(g!=='All'&&gid){
+    const[gm,gtv]=await Promise.all([api('/discover/movie',`&with_genres=${gid}&sort_by=popularity.desc`),api('/discover/tv',`&with_genres=${gid}&sort_by=popularity.desc`)]);
+    secs=[{t:`${g} Movies`,items:gm.results||[],mt:'movie'},{t:`${g} Series`,items:gtv.results||[],mt:'tv'}];
+    return renderSecs(secs,col);
+  }
+  if(S.tab==='anime'){
+    const[a1,a2,am]=await Promise.all([api('/discover/tv','&with_genres=16&with_original_language=ja&sort_by=popularity.desc'),api('/discover/tv','&with_genres=16&sort_by=vote_average.desc&vote_count.gte=200'),api('/discover/movie','&with_genres=16&with_original_language=ja&sort_by=popularity.desc')]);
+    secs=[{t:'Popular Anime',items:a1.results||[],mt:'tv'},{t:'Top Rated Anime',items:a2.results||[],mt:'tv'},{t:'Anime Movies',items:am.results||[],mt:'movie'}];
+    return renderSecs(secs,col);
+  }
+  if(S.tab==='tv'){
+    const[t1,t2,t3,t4,t5,t6]=await Promise.all([api('/trending/tv/week'),api('/tv/top_rated'),api('/discover/tv','&with_genres=18&sort_by=popularity.desc'),api('/discover/tv','&with_genres=80&sort_by=popularity.desc'),api('/discover/tv','&with_genres=878&sort_by=popularity.desc'),api('/tv/on_the_air')]);
+    secs=[{t:'Trending Series',items:t1.results||[],mt:'tv'},{t:'Top Rated Shows',items:t2.results||[],mt:'tv'},{t:'Drama',items:t3.results||[],mt:'tv'},{t:'Crime',items:t4.results||[],mt:'tv'},{t:'Sci-Fi Shows',items:t5.results||[],mt:'tv'},{t:'On The Air',items:t6.results||[],mt:'tv'}];
+    return renderSecs(secs,col);
+  }
+  if(S.tab==='movie'){
+    const[m1,m2,m3,m4,m5,m6,m7]=await Promise.all([api('/trending/movie/week'),api('/movie/top_rated'),api('/movie/now_playing'),api('/movie/upcoming'),api('/discover/movie','&with_genres=28&sort_by=popularity.desc'),api('/discover/movie','&with_genres=27&sort_by=popularity.desc'),api('/discover/movie','&with_genres=35&sort_by=popularity.desc')]);
+    secs=[{t:'Trending',items:m1.results||[],mt:'movie'},{t:'Top Rated',items:m2.results||[],mt:'movie'},{t:'In Cinemas',items:m3.results||[],mt:'movie'},{t:'Upcoming',items:m4.results||[],mt:'movie'},{t:'Action',items:m5.results||[],mt:'movie'},{t:'Horror',items:m6.results||[],mt:'movie'},{t:'Comedy',items:m7.results||[],mt:'movie'}];
+    return renderSecs(secs,col);
+  }
+  // ALL
+  const[tr,tt,np,up,tvtr,tvt,dr,cr,fam,sc]=await Promise.all([
+    api('/trending/movie/week'),api('/movie/top_rated'),api('/movie/now_playing'),api('/movie/upcoming'),
+    api('/trending/tv/week'),api('/tv/top_rated'),
+    api('/discover/tv','&with_genres=18&sort_by=popularity.desc'),
+    api('/discover/tv','&with_genres=80&sort_by=popularity.desc'),
+    api('/discover/movie','&with_genres=10751&sort_by=popularity.desc'),
+    api('/discover/tv','&with_genres=878&sort_by=popularity.desc')
+  ]);
+  secs=[
+    {t:'Trending Movies',items:tr.results||[],mt:'movie'},
+    {t:'Trending Series',items:tvtr.results||[],mt:'tv'},
+    {t:'Top Rated Movies',items:tt.results||[],mt:'movie'},
+    {t:'Top Rated Shows',items:tvt.results||[],mt:'tv'},
+    {t:'Now Playing',items:np.results||[],mt:'movie'},
+    {t:'Coming Soon',items:up.results||[],mt:'movie'},
+    {t:'Family & Kids',items:fam.results||[],mt:'movie'},
+    {t:'Drama Series',items:dr.results||[],mt:'tv'},
+    {t:'Crime & Mystery',items:cr.results||[],mt:'tv'},
+    {t:'Sci-Fi Shows',items:sc.results||[],mt:'tv'},
+  ];
+  renderSecs(secs,col);
+}
+
+function renderSecs(secs,col){
+  col.innerHTML='';
+  secs.forEach((sec,si)=>{
+    if(!(sec.items||[]).length)return;
+    const d=document.createElement('div');d.className='sec';
+    d.innerHTML=`<div class="sech"><div class="sect"><div class="sect-line"></div>${sec.t}</div><span class="seeall">See all →</span></div><div class="mgrid" id="g${si}"></div>`;
+    col.appendChild(d);
+    renderCards(sec.items,`g${si}`,sec.mt);
+  });
+}
+
+function renderCards(items,gid,mt){
+  const g=document.getElementById(gid);if(!g)return;
+  g.innerHTML='';
+  (items||[]).slice(0,20).forEach((item,i)=>{
+    const title=item.title||item.name||'Unknown';
+    const year=(item.release_date||item.first_air_date||'').slice(0,4);
+    const rating=item.vote_average?item.vote_average.toFixed(1):'?';
+    const poster=item.poster_path?`${IMG}${item.poster_path}`:null;
+    const type=mt||(item.media_type==='tv'?'tv':'movie');
+    const rel=new Date(item.release_date||item.first_air_date||'2000-01-01');
+    const isNew=(Date.now()-rel)<86400000*90,isHot=item.popularity>150;
+    const badge=isNew?'<span class="mbadge new">NEW</span>':isHot?'<span class="mbadge hot">HOT</span>':'<span class="mbadge hd">HD</span>';
+    const thumb=poster?`<img class="mcard-thumb" src="${poster}" alt="" loading="lazy" onerror="this.outerHTML='<div class=mcard-ph>&#127916;</div>'">`:'<div class="mcard-ph">&#127916;</div>';
+    const gnames=(item.genre_ids||[]).slice(0,1).map(id=>GN[id]||'').filter(Boolean).join('');
+    const c=document.createElement('div');c.className='mcard';c.style.animationDelay=`${i*.04}s`;
+    c.innerHTML=`<div style="position:relative">${thumb}${badge}</div><div class="mcard-ov"><div class="mcard-play"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg></div><div class="mcard-ov-title">${title}</div></div><div class="minfo"><div class="mtitle">${title}</div><div class="mmeta"><span class="mrat">&#9733;${rating}</span>${year?`<span>${year}</span>`:''}<span>${gnames}</span></div></div>`;
+    c.onclick=()=>openMedia({...item,_type:type});
+    g.appendChild(c);
+  });
+}
+
+// ── OPEN MODAL ──
+async function openMedia(item){
+  const type=item._type||(item.media_type==='tv'?'tv':'movie');
+  const title=item.title||item.name||'Unknown';
+  const poster=item.poster_path?`${IMGB}${item.poster_path}`:null;
+  const year=(item.release_date||item.first_air_date||'').slice(0,4);
+  const rating=item.vote_average?item.vote_average.toFixed(1):'?';
+  const gnames=(item.genre_ids||[]).map(id=>GN[id]||'').filter(Boolean);
+  S.cur={...item,_type:type};S.srv=0;S.season=1;S.episode=1;
+
+  document.getElementById('mPoster').outerHTML=poster?`<img id="mPoster" class="mposter" src="${poster}" alt="">`:`<div id="mPoster" class="mposter-ph">&#127916;</div>`;
+  document.getElementById('mTitle').textContent=title;
+  document.getElementById('mDesc').textContent=item.overview||'No description available.';
+  document.getElementById('mTags').innerHTML=[
+    year&&`<span class="mtag">${year}</span>`,
+    `<span class="mtag">${type==='tv'?'Series':'Movie'}</span>`,
+    `<span class="mtag">&#9733; ${rating}</span>`,
+    ...gnames.slice(0,3).map(g=>`<span class="mtag g">${g}</span>`)
+  ].filter(Boolean).join('');
+
+  document.getElementById('pbox').innerHTML=`<div class="pph"><div class="pph-btn" onclick="loadPlayer()"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg></div><p>Click to start &mdash; <strong style="color:var(--accent)">${title}</strong></p></div>`;
+  const tc=document.getElementById('tvCtrl');tc.classList.remove('show');
+  if(type==='tv'){tc.classList.add('show');await loadSeasons(item.id);}
+  renderSrvs();
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>loadPlayer(),400);
+  addToCW(S.cur,S.season,S.episode);
+}
+
+async function loadSeasons(id){
+  try{
+    const d=await api(`/tv/${id}`);
+    S.seasons=(d.seasons||[]).filter(s=>s.season_number>0);
+    document.getElementById('seaSel').innerHTML=S.seasons.map(s=>`<option value="${s.season_number}">Season ${s.season_number}</option>`).join('');
+    if(S.seasons[0])renderEpBtns(S.seasons[0]);
+  }catch(e){}
+}
+function changeSeason(){
+  S.season=parseInt(document.getElementById('seaSel').value);S.episode=1;
+  const sea=S.seasons.find(x=>x.season_number===S.season);
+  if(sea)renderEpBtns(sea);
+  if(document.getElementById('pbox').querySelector('iframe'))loadPlayer();
+}
+function renderEpBtns(sea){
+  const cnt=Math.min(sea.episode_count||12,30);
+  document.getElementById('epBtns').innerHTML=Array.from({length:cnt},(_,i)=>{const e=i+1;return`<button class="epbtn${e===S.episode?' on':''}" onclick="setEp(${e})">${e}</button>`;}).join('');
+}
+function setEp(e){S.episode=e;document.querySelectorAll('.epbtn').forEach(b=>b.classList.toggle('on',parseInt(b.textContent)===e));loadPlayer();if(S.cur)addToCW(S.cur,S.season,S.episode);}
+
+function loadPlayer(){
+  if(!S.cur)return;
+  const srv=SRVS[S.srv];
+  const url=srv.u(S.cur.id,S.cur._type,S.season,S.episode);
+  document.getElementById('pbox').innerHTML=`<div id="ld" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000;z-index:5"><div style="text-align:center;color:var(--text2)"><div class="spinner" style="margin-bottom:12px"></div><div style="font-size:13px">Loading via <strong style="color:var(--text)">${srv.l}</strong></div><div style="font-size:11px;margin-top:6px;opacity:.5">Switch server below if it doesn't load in 10s</div></div></div><iframe src="${url}" allowfullscreen allow="autoplay;fullscreen;picture-in-picture;encrypted-media" referrerpolicy="no-referrer" scrolling="no" onload="const l=document.getElementById('ld');if(l){l.style.opacity=0;setTimeout(()=>l.remove(),400)}"></iframe>`;
+}
+function renderSrvs(){
+  document.getElementById('srvGrid').innerHTML=SRVS.map((s,i)=>`<button class="srvbtn${i===S.srv?' on':''}" onclick="switchSrv(${i})"><span class="sdot ${s.d}"></span>${s.l}</button>`).join('');
+}
+function switchSrv(i){S.srv=i;renderSrvs();loadPlayer();showToast('Switched to '+SRVS[i].l);}
+function openInTab(){if(!S.cur)return;window.open(SRVS[S.srv].u(S.cur.id,S.cur._type,S.season,S.episode),'_blank','noopener');}
+function closeModal(){
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow='';
+  const f=document.getElementById('pbox').querySelector('iframe');
+  if(f)f.src='about:blank';
+  renderCW();
+}
+function ocl(e){if(e.target===document.getElementById('overlay'))closeModal();}
+
+// ── SEARCH ──
+async function doSearch(q){
+  q=q.trim();if(!q)return;
+  hideDrop('hDrop');hideDrop('bDrop');
+  document.getElementById('hS').value='';document.getElementById('bS').value='';
+  const col=document.getElementById('mainCol');
+  col.innerHTML='<div class="ldstate"><div class="spinner"></div><p style="margin-top:14px">Searching…</p></div>';
+  const d=await api('/search/multi',`&query=${encodeURIComponent(q)}&page=1`);
+  const res=(d.results||[]).filter(x=>x.media_type!=='person').slice(0,24);
+  if(!res.length){col.innerHTML=`<div class="ldstate">No results for "<strong>${q}</strong>"</div>`;return;}
+  if(res.length===1){openMedia(res[0]);loadHome();return;}
+  col.innerHTML=`<div class="srchbar"><span>Found <strong>${res.length}</strong> results for "<strong>${q}</strong>"</span><span class="seeall" onclick="goHome()">&#10005; Clear</span></div><div class="sec"><div class="mgrid" id="sg"></div></div>`;
+  renderCards(res,'sg',null);
+  window.scrollTo({top:400,behavior:'smooth'});
+}
+
+// ── AUTOCOMPLETE ──
+const acTimers={},acData={hDrop:[],bDrop:[]},acIdx={hDrop:-1,bDrop:-1};
+
+function acType(inp,dropId){
+  const q=inp.value.trim();
+  const drop=document.getElementById(dropId);
+  if(q.length<1){hideDrop(dropId);return;}
+  clearTimeout(acTimers[dropId]);
+  acTimers[dropId]=setTimeout(()=>acFetch(q,dropId),150);
+}
+
+async function acFetch(q,dropId){
+  const drop=document.getElementById(dropId);
+  drop.innerHTML='<div class="ac-spin"><div class="spinner" style="width:18px;height:18px;border-width:2px;margin:0"></div> Searching…</div>';
+  drop.classList.add('open');
+  try{
+    const d=await api('/search/multi',`&query=${encodeURIComponent(q)}&page=1`);
+    const raw=(d.results||[]).filter(x=>x.media_type!=='person');
+    const ql=q.toLowerCase();
+    raw.sort((a,b)=>{
+      const ta=(a.title||a.name||'').toLowerCase(),tb=(b.title||b.name||'').toLowerCase();
+      const as=ta.startsWith(ql)?0:ta.includes(ql)?1:2,bs=tb.startsWith(ql)?0:tb.includes(ql)?1:2;
+      if(as!==bs)return as-bs;
+      return(b.popularity||0)-(a.popularity||0);
+    });
+    const items=raw.slice(0,8);
+    acData[dropId]=items;acIdx[dropId]=-1;
+    if(!items.length){drop.innerHTML=`<div class="ac-empty">No results for "${q}"</div>`;return;}
+    drop.innerHTML=items.map((item,i)=>{
+      const title=item.title||item.name||'Unknown';
+      const year=(item.release_date||item.first_air_date||'').slice(0,4);
+      const rating=item.vote_average?item.vote_average.toFixed(1):'';
+      const type=item.media_type==='tv'?'tv':'movie';
+      const poster=item.poster_path?`${IMGT}${item.poster_path}`:null;
+      const thumb=poster?`<img class="ac-poster" src="${poster}" alt="" onerror="this.outerHTML='<div class=ac-poster-ph>&#127916;</div>'">`:`<div class="ac-poster-ph">&#127916;</div>`;
+      const tl=title.toLowerCase(),idx2=tl.indexOf(ql);
+      const boldTitle=idx2>=0?title.slice(0,idx2)+'<b>'+title.slice(idx2,idx2+q.length)+'</b>'+title.slice(idx2+q.length):title;
+      const gnames=(item.genre_ids||[]).slice(0,2).map(id=>GN[id]||'').filter(Boolean).join(' · ');
+      return `<div class="ac-item" data-i="${i}" onmousedown="acPick('${dropId}',${i})">${thumb}<div class="ac-info"><div class="ac-title">${boldTitle}</div><div class="ac-meta"><span class="ac-badge ${type}">${type==='tv'?'Series':'Movie'}</span>${year?`<span>${year}</span>`:''}${rating?`<span class="ac-rat">&#9733;${rating}</span>`:''}${gnames?`<span>${gnames}</span>`:''}</div></div></div>`;
+    }).join('')+'<div class="ac-hint">&#9660; arrows · enter to select</div>';
+  }catch(e){drop.innerHTML='<div class="ac-empty">Try again</div>';}
+}
+
+function acPick(dropId,i){const item=acData[dropId][i];if(!item)return;hideDrop(dropId);document.getElementById('hS').value='';document.getElementById('bS').value='';openMedia({...item,_type:item.media_type==='tv'?'tv':'movie'});}
+function hideDrop(dropId){const drop=document.getElementById(dropId);if(drop){drop.classList.remove('open');acIdx[dropId]=-1;}}
+function acKey(e,dropId,inputId){
+  const drop=document.getElementById(dropId);const items=acData[dropId]||[];const open=drop&&drop.classList.contains('open');
+  if(e.key==='ArrowDown'){e.preventDefault();if(!open)return;acIdx[dropId]=Math.min(acIdx[dropId]+1,items.length-1);acHL(drop,acIdx[dropId]);}
+  else if(e.key==='ArrowUp'){e.preventDefault();if(!open)return;acIdx[dropId]=Math.max(acIdx[dropId]-1,0);acHL(drop,acIdx[dropId]);}
+  else if(e.key==='Enter'){if(open&&acIdx[dropId]>=0){e.preventDefault();acPick(dropId,acIdx[dropId]);}else{hideDrop(dropId);doSearch(document.getElementById(inputId).value);}}
+  else if(e.key==='Escape')hideDrop(dropId);
+}
+function acHL(drop,idx){drop.querySelectorAll('.ac-item').forEach((el,i)=>el.classList.toggle('hi',i===idx));const hi=drop.querySelector('.ac-item.hi');if(hi)hi.scrollIntoView({block:'nearest'});}
+document.addEventListener('click',e=>{if(!e.target.closest('.hsearch'))hideDrop('hDrop');if(!e.target.closest('.hero-search-outer'))hideDrop('bDrop');});
+
+// ── CONTINUE WATCHING ──
+const CW_KEY='md_cw_v2';
+function getCW(){try{return JSON.parse(localStorage.getItem(CW_KEY)||'[]');}catch{return[];}}
+function saveCW(arr){try{localStorage.setItem(CW_KEY,JSON.stringify(arr));}catch(e){}}
+
+function addToCW(item,season,episode){
+  if(!item||!item.id)return;
+  try{
+    let arr=getCW();
+    const existing=arr.find(x=>x.entry.id===item.id);
+    const prog=existing?existing.progress:Math.floor(Math.random()*55)+15;
+    arr=arr.filter(x=>x.entry.id!==item.id);
+    const safe={id:item.id,title:item.title||item.name||'Unknown',poster:item.poster_path||null,type:item._type||'movie',overview:item.overview||'',genre_ids:item.genre_ids||[],vote_average:item.vote_average||0,release_date:item.release_date||item.first_air_date||'',media_type:item._type||'movie',popularity:item.popularity||0};
+    arr.unshift({entry:safe,season:season||1,episode:episode||1,progress:prog,ts:Date.now()});
+    if(arr.length>12)arr=arr.slice(0,12);
+    saveCW(arr);
+    renderCW();
+  }catch(e){}
+}
+
+function removeCW(id,e){if(e)e.stopPropagation();saveCW(getCW().filter(x=>x.entry.id!==id));renderCW();}
+function clearCW(){if(confirm('Clear all continue watching?')){localStorage.removeItem(CW_KEY);renderCW();}}
+
+function renderCW(){
+  const arr=getCW();
+  const sec=document.getElementById('cwSection');
+  const row=document.getElementById('cwRow');
+  if(!sec||!row)return;
+  if(!arr.length){sec.style.display='none';return;}
+  sec.style.display='block';
+  row.innerHTML=arr.map(x=>{
+    const e=x.entry;
+    const thumb=e.poster?`<img class="cw-thumb" src="https://image.tmdb.org/t/p/w342${e.poster}" alt="" loading="lazy" onerror="this.outerHTML='<div class=cw-thumb-ph>&#127916;</div>'">`:`<div class="cw-thumb-ph">&#127916;</div>`;
+    const sub=e.type==='tv'?`S${x.season} · E${x.episode}`:'Movie';
+    return `<div class="cw-card" onclick="reopenCW(${e.id})">${thumb}<div class="cw-ov"><div class="cw-ov-btn"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg></div></div><div class="cw-prog"><div class="cw-prog-bar" style="width:${x.progress}%"></div></div><button class="cw-del" onclick="removeCW(${e.id},event)">&#10005;</button><div class="cw-info"><div class="cw-title">${e.title}</div><div class="cw-sub">${sub}</div></div></div>`;
+  }).join('');
+}
+function reopenCW(id){const arr=getCW();const x=arr.find(a=>a.entry.id===id);if(!x)return;S.season=x.season;S.episode=x.episode;openMedia({...x.entry,_type:x.entry.type});}
+
+// ── FILTERS ──
+function applyFilters(){
+  const type=document.getElementById('fType').value;
+  const year=document.getElementById('fYear').value;
+  const rating=document.getElementById('fRating').value;
+  const sort=document.getElementById('fSort').value;
+  const lang=document.getElementById('fLang').value;
+  if(type==='anime'){S.tab='anime';S.genre='All';}else if(type==='movie'){S.tab='movie';}else if(type==='tv'){S.tab='tv';}else{S.tab='all';}
+  S.filter={year,rating,sort:sort||'popularity.desc',lang};
+  loadHomeFiltered();
+}
+function resetFilters(){
+  document.getElementById('fType').value='';document.getElementById('fYear').value='';
+  document.getElementById('fRating').value='';document.getElementById('fSort').value='popularity.desc';
+  document.getElementById('fLang').value='';S.filter={};
+  document.getElementById('fCount').innerHTML='';goHome();
+}
+function getFilterParams(){
+  const f=S.filter||{};let p='';
+  if(f.sort)p+=`&sort_by=${f.sort}`;
+  if(f.lang)p+=`&with_original_language=${f.lang}`;
+  if(f.rating)p+=`&vote_average.gte=${f.rating}&vote_count.gte=50`;
+  if(f.year){
+    if(f.year==='2010s')p+='&primary_release_date.gte=2010-01-01&primary_release_date.lte=2019-12-31';
+    else if(f.year==='2000s')p+='&primary_release_date.gte=2000-01-01&primary_release_date.lte=2009-12-31';
+    else if(f.year==='90s')p+='&primary_release_date.lte=1999-12-31';
+    else p+=`&primary_release_date.gte=${f.year}-01-01&primary_release_date.lte=${f.year}-12-31`;
+  }
+  return p;
+}
+async function loadHomeFiltered(){
+  const col=document.getElementById('mainCol');
+  col.innerHTML='<div class="ldstate"><div class="spinner"></div><p style="margin-top:14px">Filtering…</p></div>';
+  const p=getFilterParams();const g=S.genre,gid=GMAP[g];const gp=gid?`&with_genres=${gid}`:'';
+  let secs=[];
+  if(S.tab==='anime'){
+    const[a1,a2]=await Promise.all([api('/discover/tv',`&with_genres=16&with_original_language=ja${p}`),api('/discover/movie',`&with_genres=16&with_original_language=ja${p}`)]);
+    secs=[{t:'Anime Series',items:a1.results||[],mt:'tv'},{t:'Anime Movies',items:a2.results||[],mt:'movie'}];
+  }else if(S.tab==='movie'){
+    const d=await api('/discover/movie',gp+p);secs=[{t:'Movies',items:d.results||[],mt:'movie'}];
+  }else if(S.tab==='tv'){
+    const d=await api('/discover/tv',gp+p);secs=[{t:'Series',items:d.results||[],mt:'tv'}];
+  }else{
+    const[m,tv]=await Promise.all([api('/discover/movie',gp+p),api('/discover/tv',gp+p)]);
+    secs=[{t:'Movies',items:m.results||[],mt:'movie'},{t:'Series',items:tv.results||[],mt:'tv'}];
+  }
+  const total=secs.reduce((a,s)=>a+(s.items||[]).length,0);
+  document.getElementById('fCount').innerHTML=`<strong>${total}</strong> results`;
+  renderSecs(secs,col);
+}
+
+// ── NAV ──
+function genreClick(g,el){S.genre=g;document.querySelectorAll('.gpill').forEach(p=>p.classList.remove('on'));if(el)el.classList.add('on');loadHome();}
+function setTab(tab,el){S.tab=tab;S.genre='All';document.querySelectorAll('.hnav a').forEach(a=>a.classList.remove('on'));if(el)el.classList.add('on');document.querySelectorAll('.gpill').forEach((p,i)=>p.classList.toggle('on',i===0));loadHome();}
+function goHome(){S.tab='all';S.genre='All';document.querySelectorAll('.hnav a').forEach((a,i)=>a.classList.toggle('on',i===0));document.querySelectorAll('.gpill').forEach((p,i)=>p.classList.toggle('on',i===0));loadHome();window.scrollTo({top:0,behavior:'smooth'});}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+// ── INIT ──
+loadHome();
+renderCW();
+loadFeatured();
+</script>
+
+</body>
+</html>
